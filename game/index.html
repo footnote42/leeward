@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leeward trade</title>
+<meta name="claude:search" content="Leeward trade is a sailing and trading game set in the Caribbean of 1660. You steer a ship between real ports, buy and sell goods as prices rise and fall, and watch supplied towns grow while rival merchants compete and pirates hunt. Fights are real-time sea battles, and ports offer paid jobs. Top-down sea map with a port screen, in the spirit of Patrician and Pirates.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="sea" aria-label="Sea chart"></canvas>
+<div id="hud" hidden>
+  <header id="top"><strong id="date"></strong><span id="purse"></span><span id="load"></span>
+    <span class="grow"></span>
+    <button id="pause">Pause</button><button id="speed">Speed ×1</button><button id="whole">Whole map</button><button id="ledger">Ledger</button><button id="tomenu">Menu</button></header>
+  <aside id="dial"><canvas id="rose" width="240" height="240"></canvas><div id="point"></div></aside>
+  <div id="note" role="status"></div>
+  <button id="enter" hidden></button>
+  <aside id="log"></aside>
+  <div id="keys"><b>A</b> <b>D</b> steer &nbsp; <b>W</b> <b>S</b> sails &nbsp; <b>Space</b> pause &nbsp; <b>F</b> speed &nbsp; <b>M</b> map<br>Click the sea to hold a course, or a port for its news and autopilot</div>
+</div>
+<section id="sheet" class="card" hidden></section>
+<section id="port" hidden></section>
+<section id="meet" class="over" hidden></section>
+<section id="battle" hidden>
+  <canvas id="b-sea" aria-label="Sea battle"></canvas><div id="b-msg" role="status"></div>
+  <div class="bp" id="b-wind"><canvas id="b-rose" width="150" height="150"></canvas><div id="b-point"></div></div>
+  <div class="bp" id="b-them"></div><div class="bp" id="b-me"></div>
+  <div class="bp" id="b-help"><b>A</b> <b>D</b> steer &nbsp; <b>W</b> <b>S</b> sails<br><b>Q</b> fire left &nbsp; <b>E</b> fire right<br><b>1</b> round shot <b>2</b> chain <b>3</b> grape<br><b>Space</b> pause &nbsp; <b>F</b> speed<br>Click the sea to set a course.<br>Get far enough off and you escape.</div>
+</section>
+<section id="menu"></section>
+<script src="js/ships.js"></script>
+<script src="js/map.js"></script>
+<script src="js/economy.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/view.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
