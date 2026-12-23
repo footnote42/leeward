@@ -4,9 +4,10 @@ test('a peaceful game never has a pirate',()=>{const W=L.newWorld({pirates:'none
 test('pirates appear, never on land, and never more than the setting allows',()=>{
   const W=L.newWorld({pirates:'few'});let most=0;for(let i=0;i<250*20;i++){L.step(W,.25);const p=W.ships.filter(s=>s.kind==='pirate');most=Math.max(most,p.length);for(const s of p)assert(!L.isLand(s.x,s.y))}
   assert(most>0&&most<=L.PIRATES.few,'most '+most)});
-const hunt=(cls,sugar)=>{const W=L.newWorld({pirates:'few'});W.ships=[];W.pirates.number='none';const m=at(W,...L.geo(-79,15));m.cls=cls;m.crew=40;m.course=Math.PI;m.h=Math.PI;m.gold=500;m.cargo=sugar?{sugar:{n:sugar,cost:1}}:{};
+const hunt=(cls,sugar)=>{const W=L.newWorld({pirates:'few'});W.ships=[];W.pirates.number='none';const m=at(W,...L.geo(-70,16.4)); // open water all the way west
+  m.cls=cls;m.crew=40;m.course=Math.PI;m.h=Math.PI;m.gold=500;m.cargo=sugar?{sugar:{n:sugar,cost:1}}:{};
   W.ships.push(L.vessel('pirate','brigantine',{ax:m.x+70,ay:m.y,id:null},{name:'Test',crew:80,rest:0,chase:null}));W.squalls=[];
-  for(let i=0;i<20*30&&!W.fight&&m.x>300;i++)L.step(W,.25);return W};
+  for(let i=0;i<1200&&!W.fight&&m.x>400;i++)L.step(W,.25);return W};
 test('a fast ship outruns a pirate that catches a slow one',()=>{assert(!hunt('mailrunner',10).fight);assert(hunt('fluyt',40).fight)});
 test('losing costs what you carry and never what is stored',()=>{
   for(const how of['sunk','captured','paid']){const W=L.newWorld({pirates:'few'}),m=at(W,...L.geo(-79,15));m.gold=900;W.owners.me.bank=2000;m.cargo={rum:{n:5,cost:200}};W.fight={name:'Test',cls:'sloop',crew:50};const day=W.day;
