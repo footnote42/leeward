@@ -52,19 +52,20 @@ function nearestSea(x,y,room=0){let best=null,bd=1e9;
   return best}
 
 // A* over the sea grid, then drop every point that a straight line can skip
+const cost=new Float32Array(COLS*ROWS),from=new Int32Array(COLS*ROWS),mark=new Int32Array(COLS*ROWS);let run=0; // kept between searches, so each one is quick
 function findRoute(x1,y1,x2,y2){
   const a=nearestSea(x1,y1),b=nearestSea(x2,y2);if(!a||!b)return null;
-  const S=(a[1]/CELL|0)*COLS+(a[0]/CELL|0),T=(b[1]/CELL|0)*COLS+(b[0]/CELL|0),cost=new Float32Array(COLS*ROWS).fill(1e9),from=new Int32Array(COLS*ROWS).fill(-1),done=new Uint8Array(COLS*ROWS);
-  const tx=T%COLS,ty=T/COLS|0,h=i=>Math.hypot(i%COLS-tx,(i/COLS|0)-ty),heap=[];
+  const S=(a[1]/CELL|0)*COLS+(a[0]/CELL|0),T=(b[1]/CELL|0)*COLS+(b[0]/CELL|0);run+=2; // mark: run = reached, run+1 = finished
+  const tx=T%COLS,ty=T/COLS|0,h=i=>{const a=i%COLS-tx,b=(i/COLS|0)-ty;return Math.sqrt(a*a+b*b)},heap=[];
   const push=(f,i)=>{let k=heap.push([f,i])-1;while(k){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
   const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let k=0;for(;;){let m=2*k+1;if(m>=heap.length)break;if(m+1<heap.length&&heap[m+1][0]<heap[m][0])m++;if(heap[k][0]<=heap[m][0])break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m}}return t[1]};
-  cost[S]=0;push(h(S),S);
-  while(heap.length){const i=pop();if(i===T)break;if(done[i])continue;done[i]=1;
+  cost[S]=0;from[S]=-1;mark[S]=run;push(h(S),S);
+  while(heap.length){const i=pop();if(i===T)break;if(mark[i]===run+1)continue;mark[i]=run+1;
     const c=i%COLS,r=i/COLS|0;
     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const C=c+dc,R=r+dr;if(C<1||R<1||C>=COLS-1||R>=ROWS-1)continue;
       const j=R*COLS+C;if(GRID[j]||dr&&dc&&(GRID[r*COLS+C]||GRID[R*COLS+c]))continue;
-      const n=cost[i]+(dr&&dc?1.414:1)*(1+NEAR[j]*.5);if(n<cost[j]){cost[j]=n;from[j]=i;push(n+h(j),j)}}}
-  if(from[T]<0&&S!==T)return null;
+      const n=cost[i]+(dr&&dc?1.414:1)*(1+NEAR[j]*.5);if(mark[j]<run||n<cost[j]&&mark[j]===run){cost[j]=n;mark[j]=run;from[j]=i;push(n+h(j),j)}}}
+  if(mark[T]<run)return null;
   let cells=[];for(let i=T;i>=0;i=from[i])cells.push([i%COLS*CELL+5,(i/COLS|0)*CELL+5]);cells.reverse();
   const out=[cells[0]];let k=0;
   while(k<cells.length-1){let j=Math.min(cells.length-1,k+120);while(j>k+1&&!(clearLine(...cells[k],...cells[j])&&roomy(cells[k],cells[j])))j--;out.push(cells[j]);k=j}

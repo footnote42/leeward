@@ -61,7 +61,7 @@ function draw(W,now,hover){
     for(let i=0;i<9;i++){const b=i*2.4+now*.0002,d=q.r*(.15+.6*(i%3)/2);g.fillStyle=`rgba(52,70,80,${.2*a})`;g.beginPath();g.arc(q.x+Math.cos(b)*d,q.y+Math.sin(b)*d,q.r*.45,0,7);g.fill()}
     g.strokeStyle=`rgba(215,235,240,${.35*a})`;g.lineWidth=.8;g.beginPath();for(let i=0;i<40;i++){const b=i*2.4,d=q.r*Math.sqrt(i/40),y=(now*.09+i*13)%14;g.moveTo(q.x+Math.cos(b)*d,q.y+Math.sin(b)*d+y);g.lineTo(q.x+Math.cos(b)*d-2,q.y+Math.sin(b)*d+y+7)}g.stroke()}
   for(const t of W.towns)if(seen(t.x,t.y,80)){const up=t.y<=t.ay?-1:1,k=1/cam.z,off=(cam.z>.7?30:0)+18*k;label(t.name,t.x,t.y+up*off+(up>0?8*k:0),cam.whole?17:22);}
-  if(hover&&!hover.port)label(hover.kind==='mail'?`${hover.ship}, carrying news`:`${hover.name}, ${CLASSES[hover.cls].name}: ${cargoText(hover)}`,hover.x,hover.y-22/cam.z,16,'#fff2b8')}
+  if(hover&&!hover.port)label(hover.kind==='mail'?`${hover.ship}, carrying news`:hover.kind==='pirate'?`${hover.name}, pirate ${CLASSES[hover.cls].name}, ${CLASSES[hover.cls].total} guns`:`${hover.name}, ${CLASSES[hover.cls].name}: ${cargoText(hover)}`,hover.x,hover.y-22/cam.z,16,'#fff2b8')}
 const cargoText=s=>{const c=GOOD.filter(k=>s.cargo[k]).sort((a,b)=>s.cargo[b].n-s.cargo[a].n);return c.length?c.slice(0,3).map(k=>`${s.cargo[k].n} ${GOODS[k].name.toLowerCase()}`).join(', '):'empty'};
 
 const roseC=document.getElementById('rose').getContext('2d');

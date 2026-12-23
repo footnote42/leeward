@@ -16,12 +16,17 @@ try{offer(readSave(localStorage.getItem(KEY)))}catch{}
   const snap=await doc.get();if(snap.exists)offer(readSave(snap.data().save));saver=put}catch{}})();
 
 // ---- starting ----
-function begin(w){W=w;playing=true;paused=false;speed=1;ui.sheet=null;$('sheet').hidden=true;$('menu').hidden=true;$('hud').hidden=false;cam.whole=false;cam.x=W.me.x;cam.y=W.me.y;showPort()}
-function newGame(){const w=newWorld({trade:ui.opts.trade});if(ui.opts.start==='lean')w.me.gold=300;ui.tab='market';ui.to=null;begin(w);keep()}
+function begin(w){W=w;playing=true;paused=false;speed=1;ui.sheet=null;$('sheet').hidden=true;$('menu').hidden=true;$('hud').hidden=false;cam.whole=false;cam.x=W.me.x;cam.y=W.me.y;$('meet').hidden=true;showPort();if(W.fight)meetScreen(W)}
+function newGame(){const w=newWorld({trade:ui.opts.trade,pirates:ui.opts.pirates,strength:ui.opts.strength,gold:{gold:1500,lean:300,none:0}[ui.opts.start]});ui.tab=ui.opts.start==='none'?'jobs':'market';ui.to=null;begin(w);keep()}
 function showPort(){const at=!!W.me.port;$('port').hidden=!at;if(at){$('sheet').hidden=true;ui.sheet=null;portScreen(W);$('port').scrollTop=0}}
 function note(t,s=3){noteText=t;noteT=s}
 function reached(t){ui.tab='market';keep();showPort()}
 function enterable(){const m=W.me;return m.port?null:W.towns.find(t=>Math.hypot(m.x-t.ax,m.y-t.ay)<20&&!(t.id===m.left&&W.day-m.leftDay<.6))}
+function meetPirate(){keep();meetScreen(W)}
+$('meet').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.meet;if(!d)return;$('meet').hidden=true;
+  if(d==='ok'){showPort();return}
+  const f=W.fight,m=W.me,fin=(how,left)=>{const text=afterFight(W,how,left);keep();showPort();resultScreen({won:'Victory',away:'Away',captured:'Taken prisoner',sunk:'Lost at sea',paid:'Robbed'}[how],text)};
+  if(d==='give')fin('paid');else Battle.start({cls:m.cls,hull:m.hull,sails:m.sails,crew:m.crew},{cls:f.cls,crew:f.crew,hull:STRENGTH[W.pirates.strength].hull},W.wind,STRENGTH[W.pirates.strength].aim,fin)});
 function depart(to){const m=W.me;m.course=null;castOff(W,to);m.leftDay=W.day;if(!to)m.auto=false;keep();showPort();note(to?`Autopilot set for ${to.name}`:'You have the wheel')}
 
 // ---- controls ----
@@ -30,6 +35,11 @@ $('port').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(d.lot)ui.lot=+d.lot;
   else if(d.buy)buy(W,m,t,d.buy,ui.lot);
   else if(d.sell)sell(W,m,t,d.sell,ui.lot);
+  else if(d.job)takeJob(W,t,+d.job);
+  else if(d.hire)hire(W,m,+d.hire);
+  else if(d.do==='repair'){const c=repairCost(m);if(m.gold>=c){m.gold-=c;m.hull=m.sails=1}}
+  else if(d.do==='food')stock(W,m,t);
+  else if(d.do==='stores')m.stores=m.stores===false;
   else if(d.ship)takeShip(W,t,d.ship);
   else if(d.bank){const o=W.owners.me;if(+d.bank<0){m.gold+=o.bank;o.bank=0}else{const v=d.bank==='1'?m.gold/2:m.gold;o.bank+=v;m.gold-=v}}
   else if(d.wait){runDays(W,+d.wait);dockPlayer(W,t)}
@@ -38,7 +48,7 @@ $('port').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(d.do==='hand'){depart(null);return}
   else if(d.do==='menu'){openMenu();return}
   t.news[t.id]=m.news[t.id]=reportOf(t,W.day);keep();
-  const key=['buy','sell','lot','tab','do','wait','bank'].find(k=>d[k]);portScreen(W);if(key)$('port').querySelector(`[data-${key}="${d[key]}"]`)?.focus({preventScroll:true})});
+  const key=['buy','sell','lot','tab','do','wait','bank','hire'].find(k=>d[k]);portScreen(W);if(key)$('port').querySelector(`[data-${key}="${d[key]}"]`)?.focus({preventScroll:true})});
 $('port').addEventListener('change',e=>{if(e.target.id==='to'){ui.to=e.target.value;portScreen(W);$('to').focus()}});
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pilot){const t=townOf(W,b.dataset.pilot);W.me.course=null;setCourse(W,t);note(`Autopilot set for ${t.name}`)}closeSheet()});
 function closeSheet(){$('sheet').hidden=true;ui.sheet=null}
@@ -52,7 +62,7 @@ const togglePause=()=>{paused=!paused},nextSpeed=()=>{speed=speed===1?2:speed===
 $('pause').onclick=togglePause;$('speed').onclick=nextSpeed;$('whole').onclick=toggleMap;$('tomenu').onclick=openMenu;
 $('ledger').onclick=()=>ui.sheet==='ledger'?closeSheet():ledgerSheet(W);
 $('enter').onclick=()=>{const t=enterable();if(t){dockPlayer(W,t);reached(t)}};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing||W.me.port||!$('menu').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing||W.me.port||!$('menu').hidden||!$('meet').hidden||Battle.on||e.ctrlKey||e.metaKey||e.altKey)return;
   held_[k]=true;const m=W.me;
   if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k)){e.preventDefault();document.activeElement?.blur()}
   if(['a','d','arrowleft','arrowright'].includes(k)){if(m.auto)note('You have the wheel');m.auto=false;m.course=null}
@@ -74,19 +84,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});
 const set=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 let logKey='';
 function hud(){const m=W.me,w=windAt(W,m.x,m.y),t=enterable();
-  set('date',dateOf(W.day));set('purse',coin(m.gold)+' gold');set('load',`Hold ${held(m)} of ${CLASSES[m.cls].cargo}`);
+  set('date',dateOf(W.day));set('purse',coin(m.gold)+' gold');set('load',`Hold ${held(m)+jobRoom(m)} of ${CLASSES[m.cls].cargo}, ${m.crew} crew, food for ${Math.floor(foodDays(m))} days`);
   set('pause',paused?'Resume':'Pause');$('pause').classList.toggle('on',paused);set('speed','Speed ×'+speed);$('whole').classList.toggle('on',cam.whole);
   set('point',`${pointName(W)}, ${(m.v*.5).toFixed(1)} knots${m.sail<2?m.sail?', half sail':', sails down':''}`);
-  set('note',noteT>0?noteText:paused?'Paused':w.q?'Squall! She is being blown off course':m.aground?'Too close to shore: turn away':m.auto&&m.dest?`Autopilot to ${townOf(W,m.dest).name}`:'');
+  set('note',noteT>0?noteText:paused?'Paused':w.q?'Squall! She is being blown off course':W.ships.some(s=>s.chase==='me')?'Pirates! Outrun them, reach a port, or be ready to fight':m.aground?'Too close to shore: turn away':m.auto&&m.dest?`Autopilot to ${townOf(W,m.dest).name}`:'');
   $('enter').hidden=!t;if(t)set('enter',`Enter ${t.name}`);
   const top=W.log.slice(0,4),k=top.map(l=>l.day+l.text).join();if(k!==logKey){logKey=k;$('log').innerHTML=top.map(l=>`<p class="${l.kind}">${l.text}</p>`).join('')}
   drawRose(W)}
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!playing){for(let i=0;i<2;i++)step(W,dt)} // the menu shows a living sea behind it
-  else if(!W.me.port&&!paused&&$('menu').hidden){noteT-=dt;const turn=(held_.d||held_.arrowright?1:0)-(held_.a||held_.arrowleft?1:0);
-    for(let i=0;i<speed&&!W.me.port;i++){const t=step(W,dt,turn);if(t)reached(t)}}
-  if(!W.me.port||!playing){draw(W,now,hover);if(playing)hud()}
+  else if(!W.me.port&&!paused&&$('menu').hidden&&$('meet').hidden&&!Battle.on){noteT-=dt;const turn=(held_.d||held_.arrowright?1:0)-(held_.a||held_.arrowleft?1:0);
+    for(let i=0;i<speed&&!W.me.port&&!W.fight;i++){const t=step(W,dt,turn);if(t)reached(t);if(W.alarm){W.alarm=false;speed=1}}if(W.fight)meetPirate()}
+  if(!Battle.on&&(!W.me.port||!playing)){draw(W,now,hover);if(playing)hud()}
   requestAnimationFrame(frame)}
 function start(data){const w=data?.W&&bringForward(data.W);
   if(w){begin(w);if(!w.me.port)paused=true}

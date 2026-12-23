@@ -52,3 +52,11 @@ td button{min-height:34px;padding:2px 12px;margin-left:4px}
 .scroll{overflow-x:auto}.tip{background:#fff3c9;border-radius:8px;padding:9px 13px;margin:0 0 12px}
 .ships{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}.ships>div{border-top:1px solid var(--line);padding:11px 0}
 @media(max-width:860px){#body{grid-template-columns:minmax(0,1fr)}#body aside{order:2}#keys,#log{display:none}#note{top:140px}#enter{left:auto;right:14px;bottom:40px;transform:none}#view h1{font-size:34px}#view p{top:54px}.wide{display:none}td,th{padding-inline:4px}td button{padding:2px 9px}#menu>div{padding:20px 18px}fieldset{grid-template-columns:1fr}fieldset small{grid-column:1}}
+#battle{position:fixed;inset:0;z-index:5;background:#14587a;color:#fff}#b-sea{width:100%;height:100%;display:block}
+.bp{position:fixed;background:var(--deep);border-radius:12px;padding:10px 13px;font-size:14px}.bp b{border:1px solid #bfe1e3;border-radius:4px;padding:0 5px}.bp>b:first-child{border:0;padding:0;font-size:16px}#b-help>b:first-child{border:1px solid #bfe1e3;padding:0 5px;font-size:14px}
+#b-me{left:14px;bottom:14px;width:230px}#b-them{right:14px;top:14px;width:210px}#b-help{right:14px;bottom:14px}#b-wind{left:14px;top:14px;text-align:center}#b-wind canvas{width:120px;height:120px;display:block}
+.bar{height:8px;background:#0b2f38;border-radius:4px;overflow:hidden;margin:2px 0 5px}.bar i{display:block;height:100%}
+#b-msg{position:fixed;top:20px;left:50%;transform:translateX(-50%);font:800 22px Alegreya,Georgia,serif;text-align:center;text-shadow:0 1px 5px #043038;pointer-events:none;width:min(46%,560px)}
+.over{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#07424d99}.over>div{background:#fff;border-radius:14px;padding:24px 28px;width:min(480px,100%)}.over h2{font-size:30px}
+#log .bad{color:#ffc2b5;font-weight:700}
+@media(max-width:860px){#b-help{display:none}#b-msg{top:180px;width:90%}}

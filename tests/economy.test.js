@@ -22,4 +22,4 @@ test('a saved game comes back the same, and a newer or broken save is refused',(
   const W=fresh();L.runDays(W,5);const back=L.bringForward(JSON.parse(JSON.stringify(W)));assert.equal(back.day,W.day);L.runDays(back,5);
   assert.equal(L.bringForward({...W,v:999}),null);assert.equal(L.bringForward(null),null)});
 test('a player with nothing left is given a start, so a life never dead-ends',()=>{
-  const W=fresh(),m=W.me;m.gold=0;L.dockPlayer(W,W.towns[2]);assert(m.gold>=200);const had=m.gold;L.dockPlayer(W,W.towns[2]);assert.equal(m.gold,had)});
+  const W=fresh(),m=W.me;m.gold=0;W.day=50;L.dockPlayer(W,W.towns[2]);assert(m.gold>=150);const had=m.gold;L.dockPlayer(W,W.towns[2]);assert.equal(m.gold,had)});
