@@ -1,10 +1,10 @@
 # Leeward: now
 
 ## Status
-Step: building · value: life · next: Wayne plays step 2, then nations and raiding · size: L · by: worker · move: You
+Step: review · value: life · next: Wayne plays the trading version · size: S · by: Wayne · move: You
 
 ## Next
-1. Wayne's feedback on sailing pace, profit per trip and how hard pirates are.
+1. Wayne's feedback on sailing pace, profit per trip and how hard pirates are (#2). Nothing else is being built until then.
 2. Your own fleet, soon after this version.
 3. Nations, raiding, morale and dividing the plunder.
 4. Island businesses.
